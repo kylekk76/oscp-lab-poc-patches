@@ -1,6 +1,6 @@
 # PoC y parches comprobados en laboratorio
 
-Este repositorio contiene **parches** aplicables a proyectos originales y un script propio organizado por CVE. Su presencia aquí no significa que un objetivo con la misma versión sea vulnerable: comprueba autenticación, configuración, arquitectura, parches del distribuidor y efecto independiente.
+Este repositorio contiene **parches** aplicables a proyectos originales y scripts propios organizados por CVE. Su presencia aquí no significa que un objetivo con la misma versión sea vulnerable: comprueba autenticación, configuración, arquitectura, parches del distribuidor y efecto independiente.
 
 | Parche | Proyecto y commit base | Lo comprobado | Límite crítico |
 |---|---|---|---|
@@ -12,11 +12,12 @@ Este repositorio contiene **parches** aplicables a proyectos originales y un scr
 | Script propio | Origen de la idea | Lo comprobado | Límite crítico |
 |---|---|---|---|
 | [CVE-2023-0297: pyLoad](CVE-2023-0297/pyload_js2py.py) | [Exploit-DB 51532](https://www.exploit-db.com/exploits/51532); implementación nueva con codificación de formulario y cadena JavaScript | En pyload-ng `0.5.0b3.dev30`, un comando con `&` y comillas creó un marcador local exacto; `0.5.0b3.dev31` no lo creó. | Ambos POST respondieron HTTP 500. El script **no** puede confirmar ejecución desde esa respuesta; hay que verificar un efecto independiente. Ninguna identidad de proceso o máquina PG se infiere de la versión. |
+| [CVE-2022-35411: rpc.py](CVE-2022-35411/rpcpy_pickle_probe.py) | [PoC de Elias Hohl](https://github.com/ehtec/rpcpy-exploit); helper propio con URL y comando explícitos | `rpc.py==0.6.0` creó marcador mediante pickle; el código del commit upstream `491e7a8` rechazó el serializador con HTTP 415 y mantuvo la llamada JSON funcional. | HTTP 200 con `TypeError` no prueba ni descarta ejecución; comprueba el marcador y la identidad del proceso en el objetivo. [Condiciones y laboratorio](CVE-2022-35411/README.md). |
 
 ## Aplicación
 
 Clona el proyecto original, cambia al commit fijado y ejecuta `git apply --check RUTA_DEL_PARCHE` antes de `git apply RUTA_DEL_PARCHE`. Revisa el diff y las dependencias del proyecto. Los SHA-256 de los parches y las recetas de laboratorio están en las fichas del manual privado. El repositorio público no contiene notas de máquinas, credenciales ni artefactos de examen.
 
-**Verificación de este repositorio:** ambos parches se aplicaron de nuevo a sus commits base el 3 de diciembre de 2026; `python -m py_compile` y `git diff --check` pasaron. El script pyLoad se probó el 10 de diciembre de 2026 en dos entornos aislados, con escucha sólo en `127.0.0.1`. Esto verifica esos ensayos; la ejecución en otra instancia depende de sus condiciones.
+**Verificación de este repositorio:** ambos parches se aplicaron de nuevo a sus commits base el 3 de diciembre de 2026; `python -m py_compile` y `git diff --check` pasaron. El script pyLoad se probó el 10 de diciembre de 2026 en dos entornos aislados, con escucha sólo en `127.0.0.1`. El helper rpc.py se probó el mismo día contra `0.6.0` y el código de mitigación `491e7a8`, también en loopback: hubo marcador sólo en el primero. Esto verifica esos ensayos; la ejecución en otra instancia depende de sus condiciones.
 
-Crédito del código base de los dos parches: autores enlazados arriba. Este repositorio distribuye únicamente los cambios de compatibilidad documentados y el script propio indicado; consulta los términos de cada proyecto original antes de redistribuir su código.
+Crédito del código base de los dos parches y de las ideas de los scripts: autores enlazados arriba. Este repositorio distribuye únicamente los cambios de compatibilidad documentados y las implementaciones propias indicadas; consulta los términos de cada proyecto original antes de redistribuir su código.
