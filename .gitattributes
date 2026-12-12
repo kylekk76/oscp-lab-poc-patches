@@ -1,3 +1,4 @@
 *.patch -text
 CVE-2017-5618/*.sh text eol=lf
 CVE-2017-5618/Dockerfile text eol=lf
+CVE-2025-32463/*.sh text eol=lf
